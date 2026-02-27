@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Game of Life</title>
+    <link rel="stylesheet" href="gameOfLife.css">
+</head>
+
+<body>
+
+    <h1>
+        GAME<br>
+        OF<br>
+        LIFE
+    </h1>
+
+    <p id="generationText"></p>
+
+    <p id="populationText"></p>
+
+    <div class="button-container">
+        <button type="button" onclick="myInterval = setInterval(nextGeneration, 100, size)">Start</button>
+        <button type="button" onclick="myStopFunction()">Zurücksetzen</button>
+    </div>
+
+    <div class="container">
+        <div class="sketch-container">
+            <div class="sketch-screen">
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // Funktionen Felder erstellen
+        function makeGrid(size) {
+            let screen = document.querySelector(".sketch-screen")
+            for (let i = 0; i < size; i++) {
+                let column = document.createElement("div")
+                column.classList.add("column")
+                for (let j = 0; j < size; j++) {
+                    let row = document.createElement("div")
+                    row.classList.add("row")
+                    //  row.innerText = board[i][j]
+                    if (board[i][j] == true) {
+                        row.classList.add("alive")
+                    }
+                    else {
+                        row.classList.add("dead")
+                    }
+                    column.appendChild(row)
+                }
+                screen.appendChild(column)
+            }
+        }
+
+        // Funktionen Felder bearbeiten
+        function changeGrid(size) {
+            let screen = document.querySelector(".sketch-screen")
+            screen.innerHTML = ''
+            for (let i = 0; i < size; i++) {
+                let column = document.createElement("div")
+                column.classList.add("column")
+                for (let j = 0; j < size; j++) {
+                    let row = document.createElement("div")
+                    row.classList.add("row")
+                    // row.innerText = board[i][j]
+                    if (board[i][j] == true) {
+                        row.classList.remove("dead")
+                        row.classList.add("alive")
+                    }
+                    else {
+                        row.classList.remove("alive")
+                        row.classList.add("dead")
+                    }
+                    column.appendChild(row)
+                }
+                screen.appendChild(column)
+            }
+            population = document.querySelectorAll('.alive').length
+            document.getElementById("generationText").innerHTML = "Generation: " + generation
+            document.getElementById("populationText").innerHTML = "Lebende Zellen: " + population
+        }
+
+        // Funktionen Spielfeld erstellen
+        function makeBoard() {
+            board = []
+            let row = []
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j < size; j++) {
+                    row.push(false)
+                }
+                board.push(row)
+                row = []
+            }
+            return board
+        }
+
+        // Funktionen Spielfeld2 erstellen
+        function makeBoard2() {
+            board2 = []
+            let row2 = []
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j < size; j++) {
+                    row2.push(false)
+                }
+                board2.push(row2)
+                row2 = []
+            }
+            return board2
+        }
+
+        // Funktionen temporäres Spielfeld erstellen
+        function makeTemp() {
+            temp = []
+            let rowTemp = []
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j < size; j++) {
+                    rowTemp.push(false)
+                }
+                temp.push(rowTemp)
+                rowTemp = []
+            }
+            return temp
+        }
+
+        //Funktion bekommt Koordinaten, schaut Nachbarn an und gibt zurück, wie viele lebendig sind
+        function liveNeighbours(i, j) {
+            let liveNeighbours = 0
+            if (board[i - 1][j - 1] == true) {
+                liveNeighbours++
+            }
+            if (board[i - 1][j] == true) {
+                liveNeighbours++
+            }
+            if (board[i - 1][j + 1] == true) {
+                liveNeighbours++
+            }
+            if (board[i][j + 1] == true) {
+                liveNeighbours++
+            }
+            if (board[i + 1][j + 1] == true) {
+                liveNeighbours++
+            }
+            if (board[i + 1][j] == true) {
+                liveNeighbours++
+            }
+            if (board[i + 1][j - 1] == true) {
+                liveNeighbours++
+            }
+            if (board[i][j - 1] == true) {
+                liveNeighbours++
+            }
+            return liveNeighbours
+        }
+
+
+        // Ausgangssituation
+        let size = 100
+
+        let board = []
+        board = makeBoard()
+        let generation = 0
+        let population = 0
+
+        function initialSituation() {
+            board[45][45] = true
+            board[45][46] = true
+            board[45][47] = true
+            board[45][49] = true
+            board[45][50] = true
+            board[45][51] = true
+            board[46][45] = true
+            board[46][51] = true
+            board[47][45] = true
+            board[47][46] = true
+            board[47][47] = true
+            board[47][49] = true
+            board[47][50] = true
+            board[47][51] = true
+        }
+
+        initialSituation(size)
+
+        let board2 = []
+        board2 = makeBoard2()
+
+        let temp = []
+        temp = makeTemp()
+
+        makeGrid(size)
+
+        function nextGeneration(size) {
+            for (let i = 1; i < size - 1; i++) {
+                for (let j = 1; j < size - 1; j++) {
+                    if (liveNeighbours(i, j) < 2) {
+                        board2[i][j] = false
+                    }
+                    if (liveNeighbours(i, j) == 3) {
+                        board2[i][j] = true
+                    }
+                    if (liveNeighbours(i, j) > 3) {
+                        board2[i][j] = false
+                    }
+                    if (liveNeighbours(i, j) == 2) {
+                        board2[i][j] = board[i][j]
+                    }
+                }
+            }
+            generation++
+            temp = board
+            board = board2
+            board2 = temp
+            changeGrid(size)
+
+            console.log(board)
+        }
+
+        let myInterval = null
+
+        function myStopFunction() {
+            clearInterval(myInterval)
+            board = makeBoard()
+            initialSituation()
+            generation = 0
+            changeGrid(size)
+        }
+
+    </script>
+
+</body>
+
+</html>
